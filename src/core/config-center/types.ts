@@ -16,6 +16,8 @@ export type ConfigCenterSkillSourceKind = "user" | "plugin" | "shared" | "synced
 
 export type ConfigCenterMcpOrigin = "imported" | "template" | "registry";
 
+export type ConfigCenterObjectType = "api-route" | "skill" | "mcp";
+
 export type ConfigCenterMcpTemplateRuntimeBinding =
   | {
       kind: "literal";
@@ -199,6 +201,31 @@ export interface ConfigCenterImportedAgentState {
 export interface ConfigCenterImportedSkillsState {
   skills: ConfigCenterSkillEntry[];
   overrides: ConfigCenterProjectOverrideEntry[];
+}
+
+export interface ConfigCenterImportedState extends ConfigCenterImportedSkillsState {
+  routes: ConfigCenterApiRouteEntry[];
+  mcpServers: ConfigCenterMcpServerEntry[];
+  warnings: string[];
+}
+
+export interface ConfigCenterDriftEntry {
+  objectType: ConfigCenterObjectType;
+  objectId: string;
+  agent: ConfigCenterAgent;
+  filePath: string | null;
+  driftKind: "external-edit";
+  detectedAt: number;
+  canForceApply: boolean;
+}
+
+export interface ConfigCenterResolvedSnapshot extends ConfigCenterImportedState {
+  drift: ConfigCenterDriftEntry[];
+}
+
+export interface ConfigCenterRegistryStore {
+  read(): ConfigCenterRegistryState;
+  write(next: ConfigCenterRegistryState): void;
 }
 
 export interface ConfigCenterRegistryState {
