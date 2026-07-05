@@ -57,6 +57,30 @@ export type ConfigCenterApiRouteEntry =
   | ConfigCenterCodexApiRouteEntry
   | ConfigCenterClaudeApiRouteEntry;
 
+type ConfigCenterApiRouteDraftCommon = Partial<
+  Omit<ConfigCenterApiRouteEntryBase, "agent" | "apiFormat">
+>;
+
+export interface ConfigCenterApiRouteDraftWithoutAgent extends ConfigCenterApiRouteDraftCommon {
+  agent?: undefined;
+  apiFormat?: never;
+}
+
+export interface ConfigCenterCodexApiRouteDraft extends ConfigCenterApiRouteDraftCommon {
+  agent: "codex";
+  apiFormat?: ApiFormat;
+}
+
+export interface ConfigCenterClaudeApiRouteDraft extends ConfigCenterApiRouteDraftCommon {
+  agent: "claude";
+  apiFormat?: ClaudeApiFormat;
+}
+
+export type ConfigCenterApiRouteDraft =
+  | ConfigCenterApiRouteDraftWithoutAgent
+  | ConfigCenterCodexApiRouteDraft
+  | ConfigCenterClaudeApiRouteDraft;
+
 export interface ConfigCenterSkillEntry {
   id: string;
   agent: ConfigCenterAgent;
@@ -70,6 +94,8 @@ export interface ConfigCenterSkillEntry {
   lastUsedAt: number | null;
   applyStatus: ConfigCenterObjectStatus;
 }
+
+export type ConfigCenterSkillDraft = Partial<ConfigCenterSkillEntry>;
 
 export type ConfigCenterMcpTransport = "stdio" | "sse" | "streamable-http";
 
@@ -104,6 +130,44 @@ export type ConfigCenterMcpServerEntry =
   | ConfigCenterTemplateBackedMcpServerEntry
   | ConfigCenterImportedMcpServerEntry;
 
+export type ConfigCenterMcpTemplateRuntimeBindingDraft =
+  | {
+      kind: "literal";
+    }
+  | {
+      kind: "node-entrypoint";
+      entrypoint: string;
+    };
+
+type ConfigCenterMcpServerDraftCommon = Partial<
+  Omit<ConfigCenterMcpServerEntryBase, "origin" | "enabledByAgent">
+> & {
+  enabledByAgent?: Partial<Record<ConfigCenterAgent, boolean>>;
+};
+
+export interface ConfigCenterMcpServerDraftWithoutOrigin extends ConfigCenterMcpServerDraftCommon {
+  origin?: undefined;
+  templateId?: never;
+  runtimeBinding?: never;
+}
+
+export interface ConfigCenterTemplateBackedMcpServerDraft extends ConfigCenterMcpServerDraftCommon {
+  origin: "template";
+  templateId: string;
+  runtimeBinding?: ConfigCenterMcpTemplateRuntimeBindingDraft;
+}
+
+export interface ConfigCenterImportedMcpServerDraft extends ConfigCenterMcpServerDraftCommon {
+  origin: Exclude<ConfigCenterMcpOrigin, "template">;
+  templateId?: never;
+  runtimeBinding?: never;
+}
+
+export type ConfigCenterMcpServerDraft =
+  | ConfigCenterMcpServerDraftWithoutOrigin
+  | ConfigCenterTemplateBackedMcpServerDraft
+  | ConfigCenterImportedMcpServerDraft;
+
 export interface ConfigCenterMcpTemplate {
   id: string;
   label: string;
@@ -131,9 +195,9 @@ export interface ConfigCenterRegistryState {
   skills: Record<string, ConfigCenterSkillEntry>;
   mcpServers: Record<string, ConfigCenterMcpServerEntry>;
   drafts: {
-    routes: Record<string, Partial<ConfigCenterApiRouteEntry>>;
-    skills: Record<string, Partial<ConfigCenterSkillEntry>>;
-    mcpServers: Record<string, Partial<ConfigCenterMcpServerEntry>>;
+    routes: Record<string, ConfigCenterApiRouteDraft>;
+    skills: Record<string, ConfigCenterSkillDraft>;
+    mcpServers: Record<string, ConfigCenterMcpServerDraft>;
   };
   lastImportedFingerprints: Record<string, string>;
   lastAppliedFingerprints: Record<string, string>;
@@ -141,7 +205,7 @@ export interface ConfigCenterRegistryState {
 }
 
 export interface ConfigCenterDraftPatch {
-  routes?: Record<string, Partial<ConfigCenterApiRouteEntry>>;
-  skills?: Record<string, Partial<ConfigCenterSkillEntry>>;
-  mcpServers?: Record<string, Partial<ConfigCenterMcpServerEntry>>;
+  routes?: Record<string, ConfigCenterApiRouteDraft>;
+  skills?: Record<string, ConfigCenterSkillDraft>;
+  mcpServers?: Record<string, ConfigCenterMcpServerDraft>;
 }
