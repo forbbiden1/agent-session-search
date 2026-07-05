@@ -182,11 +182,23 @@ export interface ConfigCenterMcpTemplate {
 export interface ConfigCenterProjectOverrideEntry {
   id: string;
   scope: ConfigCenterProjectScope;
+  projectPath: string;
   agent: ConfigCenterAgent;
   objectType: "skill" | "mcp";
   objectKey: string;
   overrideKind: "same-name" | "same-binding" | "higher-priority";
   summary: string;
+}
+
+export interface ConfigCenterImportedAgentState {
+  routes: ConfigCenterApiRouteEntry[];
+  mcpServers: ConfigCenterMcpServerEntry[];
+  warnings: string[];
+}
+
+export interface ConfigCenterImportedSkillsState {
+  skills: ConfigCenterSkillEntry[];
+  overrides: ConfigCenterProjectOverrideEntry[];
 }
 
 export interface ConfigCenterRegistryState {
