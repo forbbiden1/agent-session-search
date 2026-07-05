@@ -63,4 +63,44 @@ describe("config center registry", () => {
       Date.now = originalNow;
     }
   });
+
+  it("deep-merges nested MCP draft fields for the same server id", () => {
+    const originalNow = Date.now;
+    try {
+      Date.now = () => 301;
+      const first = applyRegistryDraft(createEmptyConfigCenterRegistry(), {
+        mcpServers: {
+          "mcp:session-search": {
+            label: "Agent Session Search",
+            enabledByAgent: {
+              codex: true,
+            },
+          },
+        },
+      });
+
+      Date.now = () => 302;
+      const second = applyRegistryDraft(first, {
+        mcpServers: {
+          "mcp:session-search": {
+            enabledByAgent: {
+              claude: true,
+            },
+          },
+        },
+      });
+
+      expect(first.updatedAt).toBe(301);
+      expect(second.updatedAt).toBe(302);
+      expect(second.drafts.mcpServers["mcp:session-search"]).toEqual({
+        label: "Agent Session Search",
+        enabledByAgent: {
+          codex: true,
+          claude: true,
+        },
+      });
+    } finally {
+      Date.now = originalNow;
+    }
+  });
 });

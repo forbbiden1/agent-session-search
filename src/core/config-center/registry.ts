@@ -27,12 +27,27 @@ function mergeDraftBucket<T extends Record<string, object>>(
 
   const next = { ...current };
   for (const [objectId, partial] of Object.entries(patch)) {
-    next[objectId as keyof T] = {
-      ...(current[objectId as keyof T] ?? {}),
-      ...partial,
-    } as T[keyof T];
+    next[objectId as keyof T] = mergeDraftEntry(current[objectId as keyof T], partial) as T[keyof T];
   }
   return next;
+}
+
+function mergeDraftEntry(current: unknown, patch: unknown): unknown {
+  if (patch === undefined) {
+    return current;
+  }
+  if (isPlainObject(current) && isPlainObject(patch)) {
+    const next: Record<string, unknown> = { ...current };
+    for (const [key, value] of Object.entries(patch)) {
+      next[key] = mergeDraftEntry(current[key], value);
+    }
+    return next;
+  }
+  return patch;
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 export function applyRegistryDraft(

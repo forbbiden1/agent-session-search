@@ -1,4 +1,4 @@
-import type { ClaudeApiFormat } from "../api-config";
+import type { ApiFormat, ClaudeApiFormat } from "../api-config";
 
 export type ConfigCenterAgent = "codex" | "claude";
 
@@ -25,7 +25,7 @@ export type ConfigCenterMcpTemplateRuntimeBinding =
       entrypoint: string;
     };
 
-export interface ConfigCenterApiRouteEntry {
+export interface ConfigCenterApiRouteEntryBase {
   id: string;
   agent: ConfigCenterAgent;
   scope: ConfigCenterEditableScope;
@@ -34,7 +34,7 @@ export interface ConfigCenterApiRouteEntry {
   mode: ConfigCenterRouteMode;
   baseUrl: string;
   model: string;
-  apiFormat: ClaudeApiFormat;
+  apiFormat: ApiFormat | ClaudeApiFormat;
   apiKeyRef: string;
   enabled: boolean;
   source: ConfigCenterEntrySource;
@@ -42,6 +42,20 @@ export interface ConfigCenterApiRouteEntry {
   lastImportedAt: number | null;
   lastAppliedAt: number | null;
 }
+
+export interface ConfigCenterCodexApiRouteEntry extends ConfigCenterApiRouteEntryBase {
+  agent: "codex";
+  apiFormat: ApiFormat;
+}
+
+export interface ConfigCenterClaudeApiRouteEntry extends ConfigCenterApiRouteEntryBase {
+  agent: "claude";
+  apiFormat: ClaudeApiFormat;
+}
+
+export type ConfigCenterApiRouteEntry =
+  | ConfigCenterCodexApiRouteEntry
+  | ConfigCenterClaudeApiRouteEntry;
 
 export interface ConfigCenterSkillEntry {
   id: string;
@@ -59,7 +73,7 @@ export interface ConfigCenterSkillEntry {
 
 export type ConfigCenterMcpTransport = "stdio" | "sse" | "streamable-http";
 
-export interface ConfigCenterMcpServerEntry {
+export interface ConfigCenterMcpServerEntryBase {
   id: string;
   serverName: string;
   label: string;
@@ -69,12 +83,26 @@ export interface ConfigCenterMcpServerEntry {
   supportedAgents: ConfigCenterAgent[];
   enabledByAgent: Partial<Record<ConfigCenterAgent, boolean>>;
   scope: ConfigCenterEditableScope;
-  origin: ConfigCenterMcpOrigin;
   source: ConfigCenterEntrySource;
-  templateId?: string;
-  runtimeBinding?: ConfigCenterMcpTemplateRuntimeBinding;
   applyStatus: ConfigCenterObjectStatus;
+  origin: ConfigCenterMcpOrigin;
 }
+
+export interface ConfigCenterTemplateBackedMcpServerEntry extends ConfigCenterMcpServerEntryBase {
+  origin: "template";
+  templateId: string;
+  runtimeBinding: ConfigCenterMcpTemplateRuntimeBinding;
+}
+
+export interface ConfigCenterImportedMcpServerEntry extends ConfigCenterMcpServerEntryBase {
+  origin: Exclude<ConfigCenterMcpOrigin, "template">;
+  templateId?: never;
+  runtimeBinding?: never;
+}
+
+export type ConfigCenterMcpServerEntry =
+  | ConfigCenterTemplateBackedMcpServerEntry
+  | ConfigCenterImportedMcpServerEntry;
 
 export interface ConfigCenterMcpTemplate {
   id: string;
@@ -91,7 +119,7 @@ export interface ConfigCenterProjectOverrideEntry {
   id: string;
   scope: ConfigCenterProjectScope;
   agent: ConfigCenterAgent;
-  objectType: "skill" | "mcp" | "api-route";
+  objectType: "skill" | "mcp";
   objectKey: string;
   overrideKind: "same-name" | "same-binding" | "higher-priority";
   summary: string;
