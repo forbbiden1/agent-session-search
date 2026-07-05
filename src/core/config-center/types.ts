@@ -1,20 +1,43 @@
+import type { ClaudeApiFormat } from "../api-config";
+
 export type ConfigCenterAgent = "codex" | "claude";
 
 export type ConfigCenterObjectStatus = "clean" | "modified" | "drifted" | "overridden" | "error";
 
+export type ConfigCenterRouteMode = "official" | "custom";
+
+export type ConfigCenterEditableScope = "user";
+
+export type ConfigCenterProjectScope = "project";
+
+export type ConfigCenterEntrySource = "imported" | "registry" | "merged";
+
+export type ConfigCenterSkillSourceKind = "user" | "plugin" | "shared" | "synced";
+
+export type ConfigCenterMcpOrigin = "imported" | "template" | "registry";
+
+export type ConfigCenterMcpTemplateRuntimeBinding =
+  | {
+      kind: "literal";
+    }
+  | {
+      kind: "node-entrypoint";
+      entrypoint: string;
+    };
+
 export interface ConfigCenterApiRouteEntry {
   id: string;
   agent: ConfigCenterAgent;
-  scope: "user" | "project";
+  scope: ConfigCenterEditableScope;
   providerId: string;
   providerName: string;
-  mode: string;
+  mode: ConfigCenterRouteMode;
   baseUrl: string;
   model: string;
-  apiFormat: string;
+  apiFormat: ClaudeApiFormat;
   apiKeyRef: string;
   enabled: boolean;
-  source: string;
+  source: ConfigCenterEntrySource;
   applyStatus: ConfigCenterObjectStatus;
   lastImportedAt: number | null;
   lastAppliedAt: number | null;
@@ -23,10 +46,10 @@ export interface ConfigCenterApiRouteEntry {
 export interface ConfigCenterSkillEntry {
   id: string;
   agent: ConfigCenterAgent;
-  scope: "user" | "project";
+  scope: ConfigCenterEditableScope;
   name: string;
   description: string;
-  sourceKind: string;
+  sourceKind: ConfigCenterSkillSourceKind;
   directoryPath: string;
   rootPath: string;
   usageCount: number;
@@ -45,9 +68,12 @@ export interface ConfigCenterMcpServerEntry {
   transport: ConfigCenterMcpTransport;
   supportedAgents: ConfigCenterAgent[];
   enabledByAgent: Partial<Record<ConfigCenterAgent, boolean>>;
-  scope?: "user" | "project";
-  source?: string;
-  applyStatus?: ConfigCenterObjectStatus;
+  scope: ConfigCenterEditableScope;
+  origin: ConfigCenterMcpOrigin;
+  source: ConfigCenterEntrySource;
+  templateId?: string;
+  runtimeBinding?: ConfigCenterMcpTemplateRuntimeBinding;
+  applyStatus: ConfigCenterObjectStatus;
 }
 
 export interface ConfigCenterMcpTemplate {
@@ -58,6 +84,17 @@ export interface ConfigCenterMcpTemplate {
   args: string[];
   transport: ConfigCenterMcpTransport;
   supportedAgents: ConfigCenterAgent[];
+  runtimeBinding: ConfigCenterMcpTemplateRuntimeBinding;
+}
+
+export interface ConfigCenterProjectOverrideEntry {
+  id: string;
+  scope: ConfigCenterProjectScope;
+  agent: ConfigCenterAgent;
+  objectType: "skill" | "mcp" | "api-route";
+  objectKey: string;
+  overrideKind: "same-name" | "same-binding" | "higher-priority";
+  summary: string;
 }
 
 export interface ConfigCenterRegistryState {

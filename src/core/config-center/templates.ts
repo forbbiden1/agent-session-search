@@ -9,6 +9,10 @@ export const CONFIG_CENTER_MCP_TEMPLATES: ConfigCenterMcpTemplate[] = [
     args: ["bin/agent-session-search-mcp.mjs"],
     transport: "stdio",
     supportedAgents: ["codex", "claude"],
+    runtimeBinding: {
+      kind: "node-entrypoint",
+      entrypoint: "bin/agent-session-search-mcp.mjs",
+    },
   },
   {
     id: "filesystem",
@@ -18,6 +22,9 @@ export const CONFIG_CENTER_MCP_TEMPLATES: ConfigCenterMcpTemplate[] = [
     args: ["@modelcontextprotocol/server-filesystem"],
     transport: "stdio",
     supportedAgents: ["codex", "claude"],
+    runtimeBinding: {
+      kind: "literal",
+    },
   },
   {
     id: "github",
@@ -27,5 +34,8 @@ export const CONFIG_CENTER_MCP_TEMPLATES: ConfigCenterMcpTemplate[] = [
     args: ["@modelcontextprotocol/server-github"],
     transport: "stdio",
     supportedAgents: ["codex", "claude"],
+    runtimeBinding: {
+      kind: "literal",
+    },
   },
 ];

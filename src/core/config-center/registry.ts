@@ -25,10 +25,14 @@ function mergeDraftBucket<T extends Record<string, object>>(
     return current;
   }
 
-  return {
-    ...current,
-    ...patch,
-  };
+  const next = { ...current };
+  for (const [objectId, partial] of Object.entries(patch)) {
+    next[objectId as keyof T] = {
+      ...(current[objectId as keyof T] ?? {}),
+      ...partial,
+    } as T[keyof T];
+  }
+  return next;
 }
 
 export function applyRegistryDraft(
