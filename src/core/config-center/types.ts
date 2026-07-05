@@ -228,6 +228,20 @@ export interface ConfigCenterRegistryStore {
   write(next: ConfigCenterRegistryState): void;
 }
 
+export interface ConfigCenterDirtyObject {
+  id: string;
+  objectType: ConfigCenterObjectType;
+  filePath: string;
+}
+
+export interface ConfigCenterApplyPlan {
+  affectedObjects: ConfigCenterDirtyObject[];
+  affectedFiles: string[];
+  backupTargets: string[];
+  warnings: string[];
+  forceRequired: boolean;
+}
+
 export interface ConfigCenterRegistryState {
   version: 1;
   routes: Record<string, ConfigCenterApiRouteEntry>;
